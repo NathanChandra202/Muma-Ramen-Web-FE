@@ -3,7 +3,7 @@ import AdminLayout from '../../components/AdminLayout';
 import { API_BASE, settings as settingsApi } from '../../api';
 import { getImageUrl, showToast } from '../../components/utils';
 import { coreLinks } from './Dashboard';
-import { Store, Clock } from 'lucide-react';
+import { Store, Clock, Palette } from 'lucide-react';
 
 export default function SettingsMgmt() {
   const [formData, setFormData] = useState({
@@ -18,10 +18,14 @@ export default function SettingsMgmt() {
     promo_image_file: null,
     qris_image: '',
     qris_image_file: null,
-    tax_rate: '10'
+    tax_rate: '10',
+    store_logo: '',
+    primary_color: '',
+    secondary_color: '',
   });
   const [promoImagePreview, setPromoImagePreview] = useState(null);
   const [qrisImagePreview, setQrisImagePreview] = useState(null);
+  const [logoPreview, setLogoPreview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -42,7 +46,10 @@ export default function SettingsMgmt() {
         promo_text: res.promo_text || 'Diskon 20% Dine-In',
         promo_image: res.promo_image || 'https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&q=80&w=600',
         qris_image: res.qris_image || '',
-        tax_rate: res.tax_rate || '10'
+        tax_rate: res.tax_rate || '10',
+        store_logo: res.store_logo || '',
+        primary_color: res.primary_color || '',
+        secondary_color: res.secondary_color || '',
       });
     } catch (err) {
       showToast('Gagal memuat pengaturan', 'error');
@@ -59,7 +66,24 @@ export default function SettingsMgmt() {
       const payload = { ...formData };
       delete payload.promo_image_file;
       delete payload.qris_image_file;
+      delete payload.store_logo_file;
       await settingsApi.update(payload);
+
+      // Upload logo if selected (uses separate endpoint)
+      if (formData.store_logo_file) {
+        const logoData = new FormData();
+        logoData.append('file', formData.store_logo_file);
+        const res = await fetch(`${API_BASE}/settings/logo`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${localStorage.getItem('muma_token')}` },
+          body: logoData,
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Gagal upload logo');
+        setFormData(prev => ({ ...prev, store_logo: json.url, store_logo_file: null }));
+        if (logoPreview) URL.revokeObjectURL(logoPreview);
+        setLogoPreview(null);
+      }
 
       // Upload image if selected
       if (formData.promo_image_file) {
@@ -167,6 +191,96 @@ export default function SettingsMgmt() {
                   />
                 </div>
                 <p className="mt-2 text-xs text-text-muted">Persentase pajak yang akan ditambahkan pada total pesanan.</p>
+              </div>
+
+              {/* ── Branding Aplikasi ── */}
+              <div className="pt-6 mt-8 border-t border-border">
+                <h2 className="text-xl font-bold mb-6 text-text flex items-center gap-2">
+                  <Palette className="text-primary" size={24} />
+                  Branding Aplikasi
+                </h2>
+                <p className="text-xs text-text-muted mb-6">
+                  Pengaturan ini akan mempengaruhi tampilan aplikasi mobile secara real-time tanpa perlu update APK.
+                </p>
+                <div className="space-y-6">
+                  {/* Logo Toko */}
+                  <div>
+                    <label className="block text-sm font-semibold text-text-muted mb-2 uppercase tracking-wide">
+                      Logo Toko
+                    </label>
+                    <div className="relative group rounded-xl overflow-hidden bg-surface-hover border border-border/50 hover:border-primary/50 transition mb-3">
+                      <input
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.svg,.webp"
+                        onChange={(e) => {
+                          const file = e.target.files[0];
+                          setFormData({ ...formData, store_logo_file: file });
+                          if (logoPreview) URL.revokeObjectURL(logoPreview);
+                          setLogoPreview(file ? URL.createObjectURL(file) : null);
+                        }}
+                        className="w-full text-sm text-text-muted file:mr-4 file:py-3.5 file:px-4 file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"
+                      />
+                    </div>
+                    {/* Preview */}
+                    {(logoPreview || formData.store_logo) && (
+                      <div className="w-20 h-20 rounded-xl overflow-hidden border border-border bg-white flex items-center justify-center">
+                        <img
+                          src={logoPreview || formData.store_logo}
+                          alt="Logo Preview"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                    )}
+                    <p className="mt-2 text-xs text-text-muted">Format: JPG, PNG, SVG, WebP. Logo ditampilkan di header aplikasi mobile.</p>
+                  </div>
+                  {/* Warna Primary & Secondary */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-text-muted mb-2 uppercase tracking-wide">
+                        Warna Primary
+                      </label>
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="color"
+                          value={formData.primary_color || '#F59E0B'}
+                          onChange={(e) => setFormData({ ...formData, primary_color: e.target.value })}
+                          className="w-12 h-12 rounded-lg border border-border cursor-pointer bg-transparent"
+                        />
+                        <input
+                          type="text"
+                          value={formData.primary_color}
+                          onChange={(e) => setFormData({ ...formData, primary_color: e.target.value })}
+                          className="flex-1 bg-background border border-border rounded-xl px-4 py-3.5 text-text focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-sm font-mono text-sm"
+                          placeholder="#F59E0B"
+                          maxLength={7}
+                        />
+                      </div>
+                      <p className="mt-2 text-xs text-text-muted">Warna tombol, aksen, dan elemen utama. Format: #RRGGBB</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-text-muted mb-2 uppercase tracking-wide">
+                        Warna Secondary
+                      </label>
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="color"
+                          value={formData.secondary_color || '#F97316'}
+                          onChange={(e) => setFormData({ ...formData, secondary_color: e.target.value })}
+                          className="w-12 h-12 rounded-lg border border-border cursor-pointer bg-transparent"
+                        />
+                        <input
+                          type="text"
+                          value={formData.secondary_color}
+                          onChange={(e) => setFormData({ ...formData, secondary_color: e.target.value })}
+                          className="flex-1 bg-background border border-border rounded-xl px-4 py-3.5 text-text focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-sm font-mono text-sm"
+                          placeholder="#F97316"
+                          maxLength={7}
+                        />
+                      </div>
+                      <p className="mt-2 text-xs text-text-muted">Warna pelengkap. Format: #RRGGBB</p>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div className="pt-6 mt-8 border-t border-border">
