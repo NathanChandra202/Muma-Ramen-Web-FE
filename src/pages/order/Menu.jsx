@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { menu as menuApi, categories as catApi, settings as settingsApi } from '../../api';
+import { useSettings } from '../../contexts/SettingsContext';
 import { addToCart, getCartCount, onCartChange } from '../../cart';
 import { getUser, isLoggedIn } from '../../auth';
 import { showToast, formatPrice, getMenuImage, getMenuImages, getImageUrl } from '../../components/utils';
@@ -126,6 +127,7 @@ const MenuImageCarousel = ({ item, className = "h-48" }) => {
 
 export default function MenuPage() {
   const navigate = useNavigate();
+  const brandSettings = useSettings();
   const [loading, setLoading] = useState(true);
   const [menuItems, setMenuItems] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -269,9 +271,9 @@ export default function MenuPage() {
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/50">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="Muma Ramen Logo" className="h-10 w-10 md:h-12 md:w-12 rounded-xl object-cover shadow-[0_0_15px_rgba(231,123,38,0.3)] shrink-0" />
+            <img src={brandSettings?.store_logo || '/logo.png'} alt="Muma Ramen Logo" className="h-10 w-10 md:h-12 md:w-12 rounded-xl object-cover shadow-[0_0_15px_rgba(231,123,38,0.3)] shrink-0" />
             <div className="hidden md:flex flex-col justify-center">
-              <h1 className="text-xl font-bold text-text leading-tight">Muma Ramen</h1>
+              <h1 className="text-xl font-bold text-text leading-tight">{brandSettings?.store_name || 'Muma Ramen'}</h1>
               <p className="text-[10px] uppercase tracking-widest text-primary font-bold">Premium Japanese</p>
             </div>
           </div>
