@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { settings as settingsApi } from '../api';
 
 const SettingsContext = createContext(null);
@@ -11,8 +11,8 @@ export function SettingsProvider({ children }) {
     secondary_color: '',
   });
 
-  useEffect(() => {
-    settingsApi.get()
+  const refreshSettings = useCallback(() => {
+    return settingsApi.get()
       .then(res => {
         const s = res.settings || res;
         const primary = s.primary_color || '';
@@ -37,8 +37,12 @@ export function SettingsProvider({ children }) {
       .catch(() => {}); // silent fail, pakai default
   }, []);
 
+  useEffect(() => {
+    refreshSettings();
+  }, [refreshSettings]);
+
   return (
-    <SettingsContext.Provider value={settings}>
+    <SettingsContext.Provider value={{ ...settings, refreshSettings }}>
       {children}
     </SettingsContext.Provider>
   );

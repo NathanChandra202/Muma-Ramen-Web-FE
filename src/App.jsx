@@ -1,6 +1,5 @@
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { isLoggedIn, getRole } from './auth';
-import { SettingsProvider } from './contexts/SettingsContext';
 
 // Pages
 import LandingPage from './pages/Landing';
@@ -45,8 +44,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
 function App() {
   return (
-    <SettingsProvider>
-      <HashRouter>
+    <HashRouter>
       <Routes>
         {/* Auth */}
         <Route path="/" element={<Navigate to="/order/menu" replace />} />
@@ -130,8 +128,7 @@ function App() {
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      </HashRouter>
-    </SettingsProvider>
+    </HashRouter>
   );
 }
 

@@ -4,8 +4,10 @@ import { API_BASE, settings as settingsApi } from '../../api';
 import { getImageUrl, showToast } from '../../components/utils';
 import { coreLinks } from './Dashboard';
 import { Store, Clock, Palette } from 'lucide-react';
+import { useSettings } from '../../contexts/SettingsContext';
 
 export default function SettingsMgmt() {
+  const brandSettings = useSettings();
   const [formData, setFormData] = useState({
     store_name: 'Muma Cibubur',
     store_hours: 'Buka • 10:00 - 22:00',
@@ -36,20 +38,21 @@ export default function SettingsMgmt() {
   const fetchSettings = async () => {
     try {
       const res = await settingsApi.get();
+      const s = res.settings || res;
       setFormData({
-        store_name: res.store_name || 'Muma Cibubur',
-        store_hours: res.store_hours || 'Buka • 10:00 - 22:00',
-        hero_title_1: res.hero_title_1 || 'Makan Malam',
-        hero_title_2: res.hero_title_2 || 'Lebih Nikmat',
-        hero_subtitle: res.hero_subtitle || 'Pesan ramen autentik Jepang favoritmu dengan mudah. Cepat, hangat, dan memuaskan.',
-        promo_badge: res.promo_badge || 'PROMO',
-        promo_text: res.promo_text || 'Diskon 20% Dine-In',
-        promo_image: res.promo_image || 'https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&q=80&w=600',
-        qris_image: res.qris_image || '',
-        tax_rate: res.tax_rate || '10',
-        store_logo: res.store_logo || '',
-        primary_color: res.primary_color || '',
-        secondary_color: res.secondary_color || '',
+        store_name: s.store_name || 'Muma Cibubur',
+        store_hours: s.store_hours || 'Buka • 10:00 - 22:00',
+        hero_title_1: s.hero_title_1 || 'Makan Malam',
+        hero_title_2: s.hero_title_2 || 'Lebih Nikmat',
+        hero_subtitle: s.hero_subtitle || 'Pesan ramen autentik Jepang favoritmu dengan mudah. Cepat, hangat, dan memuaskan.',
+        promo_badge: s.promo_badge || 'PROMO',
+        promo_text: s.promo_text || 'Diskon 20% Dine-In',
+        promo_image: s.promo_image || 'https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&q=80&w=600',
+        qris_image: s.qris_image || '',
+        tax_rate: s.tax_rate || '10',
+        store_logo: s.store_logo || '',
+        primary_color: s.primary_color || '',
+        secondary_color: s.secondary_color || '',
       });
     } catch (err) {
       showToast('Gagal memuat pengaturan', 'error');
@@ -107,6 +110,7 @@ export default function SettingsMgmt() {
         setQrisImagePreview(null);
       }
 
+      await brandSettings?.refreshSettings?.();
       showToast('Pengaturan toko berhasil disimpan!', 'success');
     } catch (err) {
       showToast(err.message || 'Gagal menyimpan pengaturan', 'error');
@@ -225,7 +229,7 @@ export default function SettingsMgmt() {
                     {(logoPreview || formData.store_logo) && (
                       <div className="w-20 h-20 rounded-xl overflow-hidden border border-border bg-white flex items-center justify-center">
                         <img
-                          src={logoPreview || formData.store_logo}
+                          src={logoPreview || getImageUrl(formData.store_logo)}
                           alt="Logo Preview"
                           className="w-full h-full object-contain"
                         />
