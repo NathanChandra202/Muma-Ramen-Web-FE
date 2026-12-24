@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { LayoutDashboard, Receipt, Package, LogOut, PlusCircle } from 'lucide-react';
+import { LayoutDashboard, Receipt, Package, LogOut, PlusCircle, StickyNote } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { orders as ordersApi } from '../../api';
-import { showToast, formatPrice, getStatusLabel } from '../../components/utils';
+import { showToast, formatPrice, getStatusLabel, getNoteText } from '../../components/utils';
 
 export const posLinks = [
   { label: 'Dashboard Kasir', path: '/pos/dashboard', icon: LayoutDashboard },
@@ -110,9 +110,20 @@ export default function POSDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {activeOrders.map(order => (
+                  {activeOrders.map(order => {
+                    const hasOrderNote = Boolean(getNoteText(order));
+                    const hasItemNotes = (order.items || []).some(i => Boolean(getNoteText(i)));
+                    return (
                     <tr key={order.id} className="hover:bg-surface-hover/30 transition-colors">
-                      <td className="p-4 font-semibold">{order.order_number}</td>
+                      <td className="p-4 font-semibold">
+                        <div>{order.order_number}</div>
+                        {(hasOrderNote || hasItemNotes) && (
+                          <span className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 text-[11px] font-semibold border border-amber-500/20">
+                            <StickyNote size={11} />
+                            {hasOrderNote ? getNoteText(order) : 'Ada catatan item'}
+                          </span>
+                        )}
+                      </td>
                       <td className="p-4">
                         <span className="font-semibold">{order.order_type === 'dine_in' ? 'Dine In' : 'Take Away'}</span>
                         {order.table_number && <span className="ml-2 px-2 py-0.5 bg-background border border-border rounded text-xs font-bold">Meja {order.table_number}</span>}
@@ -124,7 +135,7 @@ export default function POSDashboard() {
                         </span>
                       </td>
                     </tr>
-                  ))}
+                  );})}
                 </tbody>
               </table>
             </div>

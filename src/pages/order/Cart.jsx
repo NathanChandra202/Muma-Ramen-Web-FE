@@ -24,6 +24,7 @@ export default function CartPage() {
   const [profilePhone, setProfilePhone] = useState('');
   const [storeSettings, setStoreSettings] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('cash');
+  const [orderNotes, setOrderNotes] = useState('');
 
   useEffect(() => {
     setCartItems(getCart());
@@ -112,6 +113,7 @@ export default function CartPage() {
         customer_name: customerName.trim(),
         customer_phone: customerPhone,
         payment_method: paymentMethod,
+        notes: orderNotes.trim(),
         items: cartItems.map(i => ({
           menu_item_id: i.menu_item_id,
           quantity: i.quantity,
@@ -121,6 +123,7 @@ export default function CartPage() {
 
       const res = await ordersApi.create(payload);
       clearCart();
+      setOrderNotes('');
       sessionStorage.removeItem('table_number');
       sessionStorage.removeItem('table_number_source');
       setTableNumber('');
@@ -372,6 +375,17 @@ export default function CartPage() {
                         className="w-full bg-background border border-border rounded-lg px-4 py-3 text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
                       />
                     )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-text-muted mb-2 uppercase tracking-wider">Catatan Pesanan (Opsional)</label>
+                    <textarea
+                      rows={2}
+                      placeholder="Contoh: Kuah dipisah, tidak pedas..."
+                      value={orderNotes}
+                      onChange={e => setOrderNotes(e.target.value)}
+                      className="w-full bg-background border border-border rounded-lg px-4 py-2.5 text-sm text-text placeholder-text-muted focus:outline-none focus:border-primary transition resize-none"
+                    />
                   </div>
 
                   <div>

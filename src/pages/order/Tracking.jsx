@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { orders as ordersApi } from '../../api';
-import { showToast, formatPrice, formatDate, getStatusLabel, getOrderTypeLabel } from '../../components/utils';
+import { showToast, formatPrice, formatDate, getStatusLabel, getOrderTypeLabel, getNoteText } from '../../components/utils';
 import AvatarMenu from '../../components/AvatarMenu';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Clock, CheckCircle, ChefHat, Package, CheckCircle2, Wallet } from 'lucide-react';
+import { ArrowLeft, Clock, CheckCircle, ChefHat, Package, CheckCircle2, Wallet, StickyNote } from 'lucide-react';
 
 export default function TrackingPage() {
   const { id } = useParams();
@@ -144,19 +144,30 @@ export default function TrackingPage() {
               <span className="w-8 h-8 rounded-full bg-surface-hover flex items-center justify-center text-sm">🍜</span>
               Detail Item
             </h3>
+            {getNoteText(order) && (
+              <div className="mb-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-800 flex items-start gap-2.5">
+                <StickyNote size={18} className="shrink-0 mt-0.5 text-amber-600" />
+                <div>
+                  <p className="font-bold text-amber-700">Catatan Pesanan</p>
+                  <p className="mt-0.5 whitespace-pre-wrap">{getNoteText(order)}</p>
+                </div>
+              </div>
+            )}
             <div className="space-y-4 mb-6">
-              {order.items?.map(item => (
+              {order.items?.map(item => {
+                const itemNote = getNoteText(item);
+                return (
                 <div key={item.id} className="flex justify-between items-center p-4 bg-surface-hover/50 rounded-xl">
                   <div>
                     <div className="flex items-center gap-3">
                       <span className="w-6 h-6 bg-surface text-text rounded font-bold text-xs flex items-center justify-center border border-border">{item.quantity}x</span>
                       <h4 className="font-semibold">{item.menu_item?.name || 'Item Terhapus'}</h4>
                     </div>
-                    {item.notes && <p className="text-xs text-text-muted ml-9 mt-1 italic">"{item.notes}"</p>}
+                    {itemNote && <p className="text-xs text-amber-600 ml-9 mt-1 italic">Catatan: {itemNote}</p>}
                   </div>
                   <p className="font-bold">{formatPrice(item.price * item.quantity)}</p>
                 </div>
-              ))}
+              );})}
             </div>
 
             <div className="border-t border-border pt-6 mt-6 space-y-3">

@@ -19,6 +19,7 @@ export default function POSCreate() {
   const [orderType, setOrderType] = useState('dine_in');
   const [tableNumber, setTableNumber] = useState('');
   const [customerName, setCustomerName] = useState('');
+  const [orderNotes, setOrderNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [storeSettings, setStoreSettings] = useState(null);
@@ -94,6 +95,7 @@ export default function POSCreate() {
         order_type: orderType,
         table_number: tableNumber,
         customer_name: customerName,
+        notes: orderNotes.trim(),
         items
       };
 
@@ -103,6 +105,7 @@ export default function POSCreate() {
       setCart([]);
       setTableNumber('');
       setCustomerName('');
+      setOrderNotes('');
       setOrderType('dine_in');
       
       // Redirect to orders
@@ -274,6 +277,16 @@ export default function POSCreate() {
                   />
                 </div>
               )}
+
+              <div>
+                <input
+                  type="text"
+                  placeholder="Catatan pesanan (opsional)..."
+                  value={orderNotes}
+                  onChange={(e) => setOrderNotes(e.target.value)}
+                  className="w-full bg-surface border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary transition"
+                />
+              </div>
             </div>
 
             <div className="border-t border-border pt-4 mb-4 space-y-2">

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { LayoutDashboard, Users, UtensilsCrossed, Settings, Receipt, Package, Search, Eye, ChevronDown } from 'lucide-react';
+import { LayoutDashboard, Users, UtensilsCrossed, Settings, Receipt, Package, Search, Eye, ChevronDown, StickyNote } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { orders as ordersApi } from '../../api';
-import { showToast, formatPrice, formatDate, getStatusLabel, getOrderTypeLabel, showModal } from '../../components/utils';
+import { showToast, formatPrice, formatDate, getStatusLabel, getOrderTypeLabel, showModal, getNoteText } from '../../components/utils';
+import { buildOrderDetailHtml, buildOrderReceiptHtml } from '../../components/orderTemplates';
 import { coreLinks } from './Dashboard';
 import { useSettings } from '../../contexts/SettingsContext';
 
@@ -53,117 +54,12 @@ export default function Orders() {
       showToast('Pop-up terblokir, tidak bisa cetak struk.', 'error');
       return;
     }
-    printWindow.document.write(`
-      <html>
-        <head>
-          <title>Struk Pesanan ${order.order_number}</title>
-          <style>
-            body { font-family: monospace; padding: 20px; width: 300px; margin: 0 auto; color: #000; }
-            .header { text-align: center; margin-bottom: 20px; }
-            .header h2 { margin: 0 0 5px 0; font-size: 20px; }
-            .header p { margin: 2px 0; font-size: 12px; }
-            .item { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
-            .total { display: flex; justify-content: space-between; margin-top: 15px; font-weight: bold; border-top: 1px dashed #000; padding-top: 10px; font-size: 14px; }
-            .footer { text-align: center; margin-top: 30px; font-size: 12px; }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <h2>${brandSettings?.store_name || 'Bakmie Sa Wan'}</h2>
-            <p>ID: ${order.order_number}</p>
-            <p>${formatDate(order.created_at)}</p>
-            <p>${getOrderTypeLabel(order.order_type)} ${order.table_number ? `- Meja ${order.table_number}` : ''}</p>
-          </div>
-          <div class="items">
-            ${(order.items || []).map(i => `
-              <div class="item">
-                <span>${i.quantity}x ${i.menu_item?.name || 'Item Terhapus'}</span>
-                <span>${formatPrice(i.price * i.quantity)}</span>
-              </div>
-            `).join('')}
-          </div>
-          <div class="item" style="margin-top: 10px;">
-            <span>Subtotal</span>
-            <span>${formatPrice(order.subtotal_amount || order.total_amount)}</span>
-          </div>
-          <div class="item">
-            <span>Pajak (${order.tax_rate || 10}%)</span>
-            <span>${formatPrice(order.tax_amount || 0)}</span>
-          </div>
-          <div class="total">
-            <span>Total Bayar</span>
-            <span>${formatPrice(order.total_amount)}</span>
-          </div>
-          <div class="footer">
-            <p>Terima Kasih</p>
-          </div>
-          <script>
-            window.onload = function() { window.print(); window.close(); }
-          </script>
-        </body>
-      </html>
-    `);
+    printWindow.document.write(buildOrderReceiptHtml(order, brandSettings?.store_name || 'Bakmie Sa Wan'));
     printWindow.document.close();
   };
 
   const viewOrderDetails = (order) => {
-    const content = `
-      <div class="space-y-4">
-        <div class="flex justify-between border-b border-border pb-4">
-          <div>
-            <p class="text-sm text-text-muted">ID Pesanan</p>
-            <p class="font-bold">${order.order_number}</p>
-          </div>
-          <div class="text-right">
-            <p class="text-sm text-text-muted">Waktu</p>
-            <p class="font-bold">${formatDate(order.created_at)}</p>
-          </div>
-        </div>
-        <div class="flex gap-4 border-b border-border pb-4">
-          <div>
-            <p class="text-sm text-text-muted">Tipe</p>
-            <p class="font-bold">${getOrderTypeLabel(order.order_type)}</p>
-          </div>
-          ${order.table_number ? `<div><p class="text-sm text-text-muted">Meja</p><p class="font-bold">${order.table_number}</p></div>` : ''}
-          ${order.customer_name ? `<div><p class="text-sm text-text-muted">Pemesan</p><p class="font-bold">${order.customer_name}</p></div>` : ''}
-          <div>
-            <p class="text-sm text-text-muted">Status</p>
-            <p class="font-bold">${getStatusLabel(order.status)}</p>
-          </div>
-        </div>
-        <div>
-          <p class="font-bold mb-2">Item:</p>
-          <div class="bg-surface border border-border rounded-lg divide-y divide-border">
-            ${(order.items || []).map(i => `
-              <div class="p-3 flex justify-between items-center">
-                <div class="flex gap-3">
-                  <span class="font-bold">${i.quantity}x</span>
-                  <span>
-                    ${i.menu_item?.name || 'Item Terhapus'}
-                    ${i.notes ? `<p class="text-xs text-text-muted mt-1 italic">Catatan: ${i.notes}</p>` : ''}
-                  </span>
-                </div>
-                <span class="font-semibold">${formatPrice(i.price * i.quantity)}</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-        <div class="pt-4 border-t border-border space-y-2">
-          <div class="flex justify-between text-text-muted text-sm">
-            <span>Subtotal</span>
-            <span>${formatPrice(order.subtotal_amount || order.total_amount)}</span>
-          </div>
-          <div class="flex justify-between text-text-muted text-sm">
-            <span>Pajak (${order.tax_rate || 10}%)</span>
-            <span>${formatPrice(order.tax_amount || 0)}</span>
-          </div>
-          <div class="flex justify-between items-center text-xl font-bold pt-2 border-t border-border">
-            <span>Total Bayar</span>
-            <span class="text-primary">${formatPrice(order.total_amount)}</span>
-          </div>
-        </div>
-      </div>
-    `;
+    const content = buildOrderDetailHtml(order);
     const footer = `
       <button class="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-secondary transition flex items-center gap-2" id="print-btn">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
@@ -280,10 +176,16 @@ export default function Orders() {
                     {order.table_number && <span className="ml-2 px-2 py-0.5 bg-background border border-border rounded text-xs font-bold">Meja {order.table_number}</span>}
                     {order.customer_name && <span className="ml-2 px-2 py-0.5 bg-background border border-border rounded text-xs font-bold">{order.customer_name}</span>}
                   </td>
-                  <td className="p-4 text-sm text-text-muted max-w-48">
+                  <td className="p-4 text-sm text-text-muted max-w-56">
                     <div className="line-clamp-2">
                       {(order.items || []).map(i => `${i.quantity}x ${i.menu_item?.name || '?'}`).join(', ')}
                     </div>
+                    {(getNoteText(order) || (order.items || []).some(i => getNoteText(i))) && (
+                      <span className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 text-[11px] font-semibold border border-amber-500/20">
+                        <StickyNote size={11} />
+                        Ada catatan
+                      </span>
+                    )}
                   </td>
                   <td className="p-4 font-bold">{formatPrice(order.total_amount)}</td>
                   <td className="p-4">

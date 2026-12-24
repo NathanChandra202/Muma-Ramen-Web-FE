@@ -199,3 +199,21 @@ export function getMenuImages(item) {
 
   return urls.map(url => getMenuImage(url, item.name));
 }
+
+// Escape HTML entities for safe template rendering
+export function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Read order or item note across possible backend field names
+export function getNoteText(entity) {
+  if (!entity) return '';
+  const raw = entity.notes ?? entity.note ?? entity.customer_note ?? '';
+  return typeof raw === 'string' ? raw.trim() : String(raw || '').trim();
+}

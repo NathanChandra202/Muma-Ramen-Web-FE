@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { LayoutDashboard, Receipt, Package, Search } from 'lucide-react';
+import { LayoutDashboard, Receipt, Package, Search, StickyNote } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { orders as ordersApi } from '../../api';
-import { showToast, formatPrice, formatDate, getStatusLabel, getOrderTypeLabel, showModal } from '../../components/utils';
+import { showToast, formatPrice, formatDate, getStatusLabel, getOrderTypeLabel, showModal, getNoteText } from '../../components/utils';
+import { buildOrderDetailHtml, buildOrderReceiptHtml } from '../../components/orderTemplates';
 import { useSettings } from '../../contexts/SettingsContext';
 
 export default function POSOrders() {
@@ -58,106 +59,12 @@ export default function POSOrders() {
       showToast('Pop-up terblokir, tidak bisa cetak struk.', 'error');
       return;
     }
-    printWindow.document.write(`
-      <html>
-        <head>
-          <title>Struk Pesanan ${order.order_number}</title>
-          <style>
-            body { font-family: monospace; padding: 20px; width: 300px; margin: 0 auto; color: #000; }
-            .header { text-align: center; margin-bottom: 20px; }
-            .header h2 { margin: 0 0 5px 0; font-size: 20px; }
-            .header p { margin: 2px 0; font-size: 12px; }
-            .item { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
-            .total { display: flex; justify-content: space-between; margin-top: 15px; font-weight: bold; border-top: 1px dashed #000; padding-top: 10px; font-size: 14px; }
-            .footer { text-align: center; margin-top: 30px; font-size: 12px; }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <h2>${brandSettings?.store_name || 'Bakmie Sa Wan'}</h2>
-            <p>ID: ${order.order_number}</p>
-            <p>${formatDate(order.created_at)}</p>
-            <p>${getOrderTypeLabel(order.order_type)} ${order.table_number ? `- Meja ${order.table_number}` : ''}</p>
-          </div>
-          <div class="items">
-            ${order.items.map(i => `
-              <div class="item">
-                <span>${i.quantity}x ${i.menu_item?.name || 'Item Terhapus'}</span>
-                <span>${formatPrice(i.price * i.quantity)}</span>
-              </div>
-            `).join('')}
-          </div>
-          <div class="item" style="margin-top: 10px;">
-            <span>Subtotal</span>
-            <span>${formatPrice(order.subtotal_amount || order.total_amount)}</span>
-          </div>
-          <div class="item">
-            <span>Pajak (${order.tax_rate || 10}%)</span>
-            <span>${formatPrice(order.tax_amount || 0)}</span>
-          </div>
-          <div class="total">
-            <span>Total Bayar</span>
-            <span>${formatPrice(order.total_amount)}</span>
-          </div>
-          <div class="footer">
-            <p>Terima Kasih</p>
-          </div>
-          <script>
-            window.onload = function() { window.print(); window.close(); }
-          </script>
-        </body>
-      </html>
-    `);
+    printWindow.document.write(buildOrderReceiptHtml(order, brandSettings?.store_name || 'Bakmie Sa Wan'));
     printWindow.document.close();
   };
 
   const viewOrderDetails = (order) => {
-    const content = `
-      <div class="space-y-4">
-        <div class="flex justify-between border-b border-border pb-4">
-          <div>
-            <p class="text-sm text-text-muted">ID Pesanan</p>
-            <p class="font-bold">#${order.id}</p>
-          </div>
-          <div class="text-right">
-            <p class="text-sm text-text-muted">Waktu</p>
-            <p class="font-bold">${formatDate(order.created_at)}</p>
-          </div>
-        </div>
-        <div>
-          <p class="font-bold mb-2">Item:</p>
-          <div class="bg-surface border border-border rounded-lg divide-y divide-border">
-            ${order.items.map(i => `
-              <div class="p-3 flex justify-between items-center">
-                <div class="flex gap-3">
-                  <span class="font-bold">${i.quantity}x</span>
-                  <span>
-                    ${i.menu_item?.name || 'Item Terhapus'}
-                    ${i.notes ? `<p class="text-xs text-text-muted mt-1 italic">Catatan: ${i.notes}</p>` : ''}
-                  </span>
-                </div>
-                <span class="font-semibold">${formatPrice(i.price * i.quantity)}</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-        <div class="pt-4 border-t border-border space-y-2">
-          <div class="flex justify-between text-text-muted text-sm">
-            <span>Subtotal</span>
-            <span>${formatPrice(order.subtotal_amount || order.total_amount)}</span>
-          </div>
-          <div class="flex justify-between text-text-muted text-sm">
-            <span>Pajak (${order.tax_rate || 10}%)</span>
-            <span>${formatPrice(order.tax_amount || 0)}</span>
-          </div>
-          <div class="flex justify-between items-center text-xl font-bold pt-2 border-t border-border">
-            <span>Total Bayar</span>
-            <span class="text-primary">${formatPrice(order.total_amount)}</span>
-          </div>
-        </div>
-      </div>
-    `;
-    
+    const content = buildOrderDetailHtml(order);
     const footer = `
       <button class="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-secondary transition flex items-center gap-2" id="print-btn">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
@@ -214,13 +121,30 @@ export default function POSOrders() {
             
             <p className="text-xs text-text-muted mb-4">{formatDate(order.created_at)}</p>
             
-            <div className="mb-4 text-sm space-y-1 line-clamp-3 h-16">
-              {order.items.map(i => (
-                <div key={i.id} className="flex gap-2">
-                  <span className="font-bold">{i.quantity}x</span>
-                  <span className="text-text-muted">{i.menu_item?.name}</span>
+            <div className="mb-4 text-sm space-y-1.5 flex-1">
+              {(order.items || []).slice(0, 4).map(i => {
+                const itemNote = getNoteText(i);
+                return (
+                  <div key={i.id} className="flex gap-2">
+                    <span className="font-bold shrink-0">{i.quantity}x</span>
+                    <div className="min-w-0">
+                      <span className="text-text-muted">{i.menu_item?.name || 'Item Terhapus'}</span>
+                      {itemNote && (
+                        <p className="text-xs text-amber-600 italic truncate">Catatan: {itemNote}</p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+              {(order.items || []).length > 4 && (
+                <p className="text-xs text-text-muted font-semibold">+{order.items.length - 4} item lainnya...</p>
+              )}
+              {getNoteText(order) && (
+                <div className="mt-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-amber-700 flex items-start gap-1.5">
+                  <StickyNote size={14} className="shrink-0 mt-0.5 text-amber-600" />
+                  <span className="line-clamp-2"><strong className="font-bold">Catatan:</strong> {getNoteText(order)}</span>
                 </div>
-              ))}
+              )}
             </div>
 
             <div className="mt-auto pt-4 border-t border-border flex justify-between items-center">
