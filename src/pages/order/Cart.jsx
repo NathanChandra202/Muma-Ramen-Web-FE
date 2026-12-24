@@ -1,19 +1,23 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getCart, getCartTotal, updateQuantity, updateItemNotes, removeFromCart, clearCart, onCartChange } from '../../cart';
 import { orders as ordersApi, settings as settingsApi } from '../../api';
 import { isLoggedIn, getUser } from '../../auth';
 import { showToast, formatPrice, getMenuImage, getImageUrl, confirm } from '../../components/utils';
 import AvatarMenu from '../../components/AvatarMenu';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Trash2, Plus, Minus, ShoppingBag, Utensils } from 'lucide-react';
+import { ArrowLeft, Trash2, Plus, Minus, ShoppingBag, Utensils, QrCode, Pencil } from 'lucide-react';
 
 export default function CartPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const tableInputRef = useRef(null);
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [orderType, setOrderType] = useState('dine_in');
-  const [tableNumber, setTableNumber] = useState('');
+  const [tableNumber, setTableNumber] = useState(() => sessionStorage.getItem('table_number') || '');
+  const [isTableFromQr, setIsTableFromQr] = useState(() => Boolean(sessionStorage.getItem('table_number')) && sessionStorage.getItem('table_number_source') === 'qr');
+  const [isEditingTable, setIsEditingTable] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [phoneSource, setPhoneSource] = useState('manual');
@@ -44,13 +48,51 @@ export default function CartPage() {
     return () => unsub();
   }, []);
 
+  useEffect(() => {
+    const tableParam = searchParams.get('table')?.trim();
+    if (tableParam) {
+      sessionStorage.setItem('table_number', tableParam);
+      sessionStorage.setItem('table_number_source', 'qr');
+      setTableNumber(tableParam);
+      setIsTableFromQr(true);
+      setIsEditingTable(false);
+      setOrderType('dine_in');
+    } else {
+      const savedTable = sessionStorage.getItem('table_number') || '';
+      const savedFromQr = Boolean(savedTable) && sessionStorage.getItem('table_number_source') === 'qr';
+      if (savedTable) {
+        setTableNumber(savedTable);
+        setIsTableFromQr(savedFromQr);
+      }
+    }
+  }, [searchParams]);
+
+  const handleTableChange = (value) => {
+    setTableNumber(value);
+    const trimmed = value.trim();
+    if (trimmed) {
+      sessionStorage.setItem('table_number', trimmed);
+      sessionStorage.setItem('table_number_source', 'manual');
+    } else {
+      sessionStorage.removeItem('table_number');
+      sessionStorage.removeItem('table_number_source');
+    }
+    setIsTableFromQr(false);
+  };
+
+  const handleEnableEditTable = () => {
+    setIsEditingTable(true);
+    setTimeout(() => tableInputRef.current?.focus(), 0);
+  };
+
   const handleCheckout = async () => {
     if (cartItems.length === 0) return;
-    if (orderType === 'dine_in' && !tableNumber) {
-      showToast('Mohon isi nomor meja', 'warning');
+    const trimmedTable = tableNumber.trim();
+    if (orderType === 'dine_in' && !trimmedTable) {
+      showToast('Mohon isi nomor meja untuk pesanan Dine-In', 'warning');
       return;
     }
-    if (orderType === 'takeaway' && !customerName) {
+    if (orderType === 'takeaway' && !customerName.trim()) {
       showToast('Mohon isi nama pemesan', 'warning');
       return;
     }
@@ -66,8 +108,8 @@ export default function CartPage() {
     try {
       const payload = {
         order_type: orderType,
-        table_number: tableNumber,
-        customer_name: customerName,
+        table_number: orderType === 'dine_in' ? trimmedTable : '',
+        customer_name: customerName.trim(),
         customer_phone: customerPhone,
         payment_method: paymentMethod,
         items: cartItems.map(i => ({
@@ -79,6 +121,11 @@ export default function CartPage() {
 
       const res = await ordersApi.create(payload);
       clearCart();
+      sessionStorage.removeItem('table_number');
+      sessionStorage.removeItem('table_number_source');
+      setTableNumber('');
+      setIsTableFromQr(false);
+      setIsEditingTable(false);
       showToast('Pesanan berhasil dibuat! 🍜', 'success');
       navigate(`/order/tracking/${res.order.id}`);
     } catch (err) {
@@ -242,14 +289,42 @@ export default function CartPage() {
 
                   {orderType === 'dine_in' ? (
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>
-                      <label className="block text-xs font-semibold text-text-muted mb-2 uppercase tracking-wider">Nomor Meja</label>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <label className="block text-xs font-semibold text-text-muted uppercase tracking-wider">Nomor Meja *</label>
+                        {isTableFromQr && !isEditingTable && tableNumber && (
+                          <button
+                            type="button"
+                            onClick={handleEnableEditTable}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                          >
+                            <Pencil size={12} /> Ubah
+                          </button>
+                        )}
+                      </div>
+
+                      {isTableFromQr && !isEditingTable && tableNumber && (
+                        <div className="mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+                          <QrCode size={13} />
+                          <span>Meja {tableNumber} (Terdeteksi dari QR)</span>
+                        </div>
+                      )}
+
                       <input 
+                        ref={tableInputRef}
                         type="text" 
                         placeholder="Contoh: 12" 
                         value={tableNumber}
-                        onChange={e => setTableNumber(e.target.value)}
-                        className="w-full bg-background border border-border rounded-lg px-4 py-3 text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
+                        readOnly={isTableFromQr && !isEditingTable}
+                        onChange={e => handleTableChange(e.target.value)}
+                        className={`w-full border border-border rounded-lg px-4 py-3 text-text placeholder-text-muted focus:outline-none focus:border-primary transition ${
+                          isTableFromQr && !isEditingTable
+                            ? 'bg-surface-hover cursor-not-allowed opacity-90'
+                            : 'bg-background'
+                        }`}
                       />
+                      {!tableNumber.trim() && (
+                        <p className="text-xs text-text-muted mt-1.5">Nomor meja wajib diisi untuk pesanan Dine-In.</p>
+                      )}
                     </motion.div>
                   ) : (
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>

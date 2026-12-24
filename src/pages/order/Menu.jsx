@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { menu as menuApi, categories as catApi, settings as settingsApi } from '../../api';
 import { useSettings } from '../../contexts/SettingsContext';
 import { addToCart, getCartCount, onCartChange } from '../../cart';
@@ -7,7 +7,7 @@ import { getUser, isLoggedIn } from '../../auth';
 import { showToast, formatPrice, getMenuImage, getMenuImages, getImageUrl } from '../../components/utils';
 import AvatarMenu from '../../components/AvatarMenu';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ShoppingCart, Clock, Coffee, MapPin, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, ShoppingCart, Clock, Coffee, MapPin, X, ChevronLeft, ChevronRight, QrCode } from 'lucide-react';
 
 const SpotlightCard = ({ children, className = '', onClick, style }) => {
   const divRef = useRef(null);
@@ -127,8 +127,10 @@ const MenuImageCarousel = ({ item, className = "h-48" }) => {
 
 export default function MenuPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const brandSettings = useSettings();
   const logoSrc = getImageUrl(brandSettings?.store_logo, brandSettings?.logoVersion) || '/logo.png';
+  const [detectedTable, setDetectedTable] = useState(() => sessionStorage.getItem('table_number') || '');
   const [loading, setLoading] = useState(true);
   const [menuItems, setMenuItems] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -150,6 +152,18 @@ export default function MenuPage() {
   const itemsPerPage = 15;
 
   const user = getUser();
+
+  useEffect(() => {
+    const tableParam = searchParams.get('table')?.trim();
+    if (tableParam) {
+      sessionStorage.setItem('table_number', tableParam);
+      sessionStorage.setItem('table_number_source', 'qr');
+      setDetectedTable(tableParam);
+    } else {
+      const savedTable = sessionStorage.getItem('table_number') || '';
+      setDetectedTable(savedTable);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     setCartCount(getCartCount());
@@ -330,6 +344,12 @@ export default function MenuPage() {
               </div>
               <h3 className="font-bold text-lg">{storeSettings.store_name}</h3>
               <p className="text-xs text-text-muted mt-1">{storeSettings.store_hours}</p>
+              {detectedTable && (
+                <span className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+                  <QrCode size={14} />
+                  Meja {detectedTable}
+                </span>
+              )}
             </SpotlightCard>
 
             <SpotlightCard className="p-6 flex-1 bg-cover bg-center min-h-[160px]" style={{ backgroundImage: `url('${getImageUrl(storeSettings.promo_image)}')` }}>

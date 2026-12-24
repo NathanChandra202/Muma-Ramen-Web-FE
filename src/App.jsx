@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { isLoggedIn, getRole } from './auth';
 
 // Pages
@@ -19,6 +19,7 @@ import CoreStock from './pages/core/Stock';
 import CoreUsers from './pages/core/Users';
 import CoreReports from './pages/core/Reports';
 import CoreSettings from './pages/core/SettingsMgmt';
+import CoreTableQR from './pages/core/TableQR';
 import POSCreate from './pages/pos/POSCreate';
 
 // Auth Guard Component
@@ -42,15 +43,21 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   return children;
 };
 
+const RootRedirect = () => {
+  const location = useLocation();
+  return <Navigate to={{ pathname: '/order/menu', search: location.search }} replace />;
+};
+
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         {/* Auth */}
-        <Route path="/" element={<Navigate to="/order/menu" replace />} />
+        <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LandingPage />} />
 
         {/* Order Pages - Publik, tidak perlu login */}
+        <Route path="/order" element={<MenuPage />} />
         <Route path="/order/menu" element={<MenuPage />} />
         <Route path="/order/cart" element={<CartPage />} />
         <Route path="/order/tracking/:id" element={<TrackingPage />} />
@@ -122,6 +129,11 @@ function App() {
         <Route path="/core/settings" element={
           <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
             <CoreSettings />
+          </ProtectedRoute>
+        } />
+        <Route path="/core/qr-tables" element={
+          <ProtectedRoute allowedRoles={['kasir', 'admin', 'superadmin']}>
+            <CoreTableQR />
           </ProtectedRoute>
         } />
         

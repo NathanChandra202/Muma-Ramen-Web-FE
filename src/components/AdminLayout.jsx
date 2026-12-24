@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { logout, getUser } from '../auth';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, LogOut, ChevronRight, LayoutDashboard, Receipt, Package, PlusCircle, UtensilsCrossed, Settings, Users, BarChart3, Store } from 'lucide-react';
+import { Menu, X, LogOut, ChevronRight, LayoutDashboard, Receipt, Package, PlusCircle, UtensilsCrossed, Settings, Users, BarChart3, Store, QrCode } from 'lucide-react';
 import { useSettings } from '../contexts/SettingsContext';
 import { getImageUrl } from './utils';
 
@@ -26,6 +26,7 @@ export default function AdminLayout({ children, title }) {
         { label: 'Buat Pesanan', path: '/pos/create', icon: PlusCircle },
         { label: 'Kelola Pesanan', path: '/pos/orders', icon: Receipt },
         { label: 'Kelola Stok', path: '/pos/stock', icon: Package },
+        { label: 'QR Code Meja', path: '/core/qr-tables', icon: QrCode },
       ];
     }
     if (role === 'admin') {
@@ -37,6 +38,7 @@ export default function AdminLayout({ children, title }) {
         { label: 'Kelola Menu', path: '/core/menu', icon: UtensilsCrossed },
         { label: 'Kelola Kategori', path: '/core/categories', icon: Settings },
         { label: 'Kelola Stok', path: '/core/stock', icon: Package },
+        { label: 'QR Code Meja', path: '/core/qr-tables', icon: QrCode },
         { label: 'Pengaturan Toko', path: '/core/settings', icon: Store },
         { label: 'Kelola Kasir & User', path: '/core/users', icon: Users },
       ];
@@ -49,6 +51,7 @@ export default function AdminLayout({ children, title }) {
         { label: 'Kelola Menu', path: '/core/menu', icon: UtensilsCrossed },
         { label: 'Kelola Kategori', path: '/core/categories', icon: Settings },
         { label: 'Kelola Stok', path: '/core/stock', icon: Package },
+        { label: 'QR Code Meja', path: '/core/qr-tables', icon: QrCode },
         { label: 'Pengaturan Toko', path: '/core/settings', icon: Store },
         { label: 'Kelola Pengguna', path: '/core/users', icon: Users },
       ];
@@ -75,7 +78,7 @@ export default function AdminLayout({ children, title }) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 h-screen w-64 bg-surface border-r border-border z-50 flex flex-col transition-transform duration-300 ${
+        className={`print:hidden fixed lg:sticky top-0 left-0 h-screen w-64 bg-surface border-r border-border z-50 flex flex-col transition-transform duration-300 ${
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -149,7 +152,7 @@ export default function AdminLayout({ children, title }) {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 bg-surface/80 backdrop-blur-xl border-b border-border h-16 flex items-center px-4 lg:px-8 justify-between">
+        <header className="print:hidden sticky top-0 z-30 bg-surface/80 backdrop-blur-xl border-b border-border h-16 flex items-center px-4 lg:px-8 justify-between">
           <div className="flex items-center gap-4">
             <button 
               onClick={() => setSidebarOpen(true)}
@@ -161,7 +164,7 @@ export default function AdminLayout({ children, title }) {
           </div>
         </header>
 
-        <main className="flex-1 overflow-x-hidden p-4 lg:p-8">
+        <main className="flex-1 overflow-x-hidden p-4 lg:p-8 print:p-0 print:overflow-visible">
           {children}
         </main>
       </div>
