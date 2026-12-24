@@ -28,7 +28,9 @@ export function login(token, user) {
 export function logout() {
   localStorage.removeItem(AUTH_KEY);
   localStorage.removeItem(USER_KEY);
-  window.location.hash = '#/login';
+  if (window.location.pathname !== '/login') {
+    window.location.replace('/login');
+  }
 }
 
 export function getRole() {

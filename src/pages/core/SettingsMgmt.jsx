@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import AdminLayout from '../../components/AdminLayout';
-import { API_BASE, settings as settingsApi } from '../../api';
+import { settings as settingsApi } from '../../api';
 import { getImageUrl, showToast } from '../../components/utils';
 import { coreLinks } from './Dashboard';
 import { Store, Clock, Palette } from 'lucide-react';
@@ -9,11 +9,11 @@ import { useSettings } from '../../contexts/SettingsContext';
 export default function SettingsMgmt() {
   const brandSettings = useSettings();
   const [formData, setFormData] = useState({
-    store_name: 'Muma Cibubur',
+    store_name: 'Bakmie Sa Wan',
     store_hours: 'Buka • 10:00 - 22:00',
-    hero_title_1: 'Makan Malam',
-    hero_title_2: 'Lebih Nikmat',
-    hero_subtitle: 'Pesan ramen autentik Jepang favoritmu dengan mudah. Cepat, hangat, dan memuaskan.',
+    hero_title_1: 'Rasa Otentik',
+    hero_title_2: 'Khas Jawa',
+    hero_subtitle: 'Nikmati kelezatan bakmie racikan bumbu otentik khas Jawa. Pesan mudah, cepat, dan siap santap.',
     promo_badge: 'PROMO',
     promo_text: 'Diskon 20% Dine-In',
     promo_image: 'https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&q=80&w=600',
@@ -40,11 +40,11 @@ export default function SettingsMgmt() {
       const res = await settingsApi.get();
       const s = res.settings || res;
       setFormData({
-        store_name: s.store_name || 'Muma Cibubur',
+        store_name: s.store_name || 'Bakmie Sa Wan',
         store_hours: s.store_hours || 'Buka • 10:00 - 22:00',
-        hero_title_1: s.hero_title_1 || 'Makan Malam',
-        hero_title_2: s.hero_title_2 || 'Lebih Nikmat',
-        hero_subtitle: s.hero_subtitle || 'Pesan ramen autentik Jepang favoritmu dengan mudah. Cepat, hangat, dan memuaskan.',
+        hero_title_1: s.hero_title_1 || 'Rasa Otentik',
+        hero_title_2: s.hero_title_2 || 'Khas Jawa',
+        hero_subtitle: s.hero_subtitle || 'Nikmati kelezatan bakmie racikan bumbu otentik khas Jawa. Pesan mudah, cepat, dan siap santap.',
         promo_badge: s.promo_badge || 'PROMO',
         promo_text: s.promo_text || 'Diskon 20% Dine-In',
         promo_image: s.promo_image || 'https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&q=80&w=600',
@@ -72,17 +72,11 @@ export default function SettingsMgmt() {
       delete payload.store_logo_file;
       await settingsApi.update(payload);
 
-      // Upload logo if selected (uses separate endpoint)
+      // Upload logo if selected (uses separate endpoint via FormData without manual Content-Type)
       if (formData.store_logo_file) {
         const logoData = new FormData();
         logoData.append('file', formData.store_logo_file);
-        const res = await fetch(`${API_BASE}/settings/logo`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${localStorage.getItem('muma_token')}` },
-          body: logoData,
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Gagal upload logo');
+        const json = await settingsApi.uploadLogo(logoData);
         setFormData(prev => ({ ...prev, store_logo: json.url, store_logo_file: null }));
         if (logoPreview) URL.revokeObjectURL(logoPreview);
         setLogoPreview(null);
@@ -148,7 +142,7 @@ export default function SettingsMgmt() {
                     value={formData.store_name}
                     onChange={(e) => setFormData({ ...formData, store_name: e.target.value })}
                     className="w-full bg-background border border-border rounded-xl pl-11 pr-4 py-3.5 text-text focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-sm"
-                    placeholder="Contoh: Muma Cibubur"
+                    placeholder="Contoh: Bakmie Sa Wan"
                   />
                 </div>
                 <p className="mt-2 text-xs text-text-muted">Nama ini akan ditampilkan pada kartu lokasi di halaman pemesanan utama.</p>
@@ -229,7 +223,8 @@ export default function SettingsMgmt() {
                     {(logoPreview || formData.store_logo) && (
                       <div className="w-20 h-20 rounded-xl overflow-hidden border border-border bg-white flex items-center justify-center">
                         <img
-                          src={logoPreview || getImageUrl(formData.store_logo)}
+                          key={logoPreview || `${formData.store_logo}-${brandSettings?.logoVersion}`}
+                          src={logoPreview || getImageUrl(formData.store_logo, brandSettings?.logoVersion)}
                           alt="Logo Preview"
                           className="w-full h-full object-contain"
                         />
@@ -246,7 +241,7 @@ export default function SettingsMgmt() {
                       <div className="flex items-center gap-3">
                         <input
                           type="color"
-                          value={formData.primary_color || '#F59E0B'}
+                          value={formData.primary_color || '#C8102E'}
                           onChange={(e) => setFormData({ ...formData, primary_color: e.target.value })}
                           className="w-12 h-12 rounded-lg border border-border cursor-pointer bg-transparent"
                         />
@@ -255,7 +250,7 @@ export default function SettingsMgmt() {
                           value={formData.primary_color}
                           onChange={(e) => setFormData({ ...formData, primary_color: e.target.value })}
                           className="flex-1 bg-background border border-border rounded-xl px-4 py-3.5 text-text focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-sm font-mono text-sm"
-                          placeholder="#F59E0B"
+                          placeholder="#C8102E"
                           maxLength={7}
                         />
                       </div>
@@ -268,7 +263,7 @@ export default function SettingsMgmt() {
                       <div className="flex items-center gap-3">
                         <input
                           type="color"
-                          value={formData.secondary_color || '#F97316'}
+                          value={formData.secondary_color || '#A60D25'}
                           onChange={(e) => setFormData({ ...formData, secondary_color: e.target.value })}
                           className="w-12 h-12 rounded-lg border border-border cursor-pointer bg-transparent"
                         />
@@ -277,7 +272,7 @@ export default function SettingsMgmt() {
                           value={formData.secondary_color}
                           onChange={(e) => setFormData({ ...formData, secondary_color: e.target.value })}
                           className="flex-1 bg-background border border-border rounded-xl px-4 py-3.5 text-text focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-sm font-mono text-sm"
-                          placeholder="#F97316"
+                          placeholder="#A60D25"
                           maxLength={7}
                         />
                       </div>
@@ -430,7 +425,7 @@ export default function SettingsMgmt() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full sm:w-auto px-8 py-3.5 bg-primary hover:bg-orange-600 text-white font-bold rounded-xl transition-all shadow-[0_4px_14px_rgba(231,123,38,0.39)] disabled:opacity-50 disabled:shadow-none flex items-center justify-center"
+                  className="w-full sm:w-auto px-8 py-3.5 bg-primary hover:bg-secondary text-white font-bold rounded-xl transition-all shadow-lg shadow-primary/30 disabled:opacity-50 disabled:shadow-none flex items-center justify-center"
                 >
                   {saving ? (
                     <>

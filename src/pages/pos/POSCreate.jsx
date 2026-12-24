@@ -294,7 +294,7 @@ export default function POSCreate() {
             <button
               onClick={handleSubmitOrder}
               disabled={cart.length === 0 || isSubmitting}
-              className="w-full py-3.5 bg-primary hover:bg-orange-600 text-white font-bold rounded-xl transition shadow-lg disabled:opacity-50 flex justify-center items-center gap-2"
+              className="w-full py-3.5 bg-primary hover:bg-secondary text-white font-bold rounded-xl transition shadow-lg disabled:opacity-50 flex justify-center items-center gap-2"
             >
               {isSubmitting ? (
                 <><div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Memproses...</>

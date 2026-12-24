@@ -3,6 +3,7 @@ import { LayoutDashboard, Receipt, UtensilsCrossed, Settings, Users, Package, Tr
 import AdminLayout from '../../components/AdminLayout';
 import { dashboard as dashboardApi } from '../../api';
 import { showToast, formatPrice } from '../../components/utils';
+import { useSettings } from '../../contexts/SettingsContext';
 
 export const coreLinks = [
   { label: 'Overview', path: '/core/dashboard', icon: LayoutDashboard },
@@ -16,6 +17,7 @@ export const coreLinks = [
 ];
 
 export default function CoreDashboard() {
+  const brandSettings = useSettings();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -66,7 +68,7 @@ export default function CoreDashboard() {
 
           <div className="glass rounded-2xl border border-border p-8 text-center text-text-muted mt-8">
             <LayoutDashboard size={64} className="mx-auto mb-4 opacity-20" />
-            <h2 className="text-xl font-bold mb-2">Muma Ramen Core Panel</h2>
+            <h2 className="text-xl font-bold mb-2">{brandSettings?.store_name || 'Bakmie Sa Wan'} Core Panel</h2>
             <p className="max-w-md mx-auto">Gunakan menu di sebelah kiri untuk mengelola pesanan, mengatur menu hidangan, kategori, manajemen stok, dan akses pengguna.</p>
           </div>
         </div>

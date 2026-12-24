@@ -1,4 +1,4 @@
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { isLoggedIn, getRole } from './auth';
 
 // Pages
@@ -34,7 +34,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
         <div className="text-6xl">🚫</div>
         <h1 className="text-2xl font-bold">Akses Ditolak</h1>
         <p className="text-text-muted">Kamu tidak punya akses ke halaman ini</p>
-        <a href="#/login" className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-orange-600 transition">Kembali</a>
+        <Link to="/login" className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-secondary transition">Kembali</Link>
       </div>
     );
   }
@@ -44,7 +44,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
 function App() {
   return (
-    <HashRouter>
+    <BrowserRouter>
       <Routes>
         {/* Auth */}
         <Route path="/" element={<Navigate to="/order/menu" replace />} />
@@ -128,7 +128,7 @@ function App() {
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </HashRouter>
+    </BrowserRouter>
   );
 }
 

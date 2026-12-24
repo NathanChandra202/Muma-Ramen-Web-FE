@@ -161,7 +161,7 @@ export default function Users() {
       <div className="flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
         <button
           onClick={openCreateForm}
-          className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-orange-600 text-white font-bold rounded-xl transition shadow-md"
+          className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-secondary text-white font-bold rounded-xl transition shadow-md"
         >
           <UserPlus size={18} /> Tambah User
         </button>
@@ -318,7 +318,7 @@ export default function Users() {
 
               <div className="flex justify-end gap-3 pt-4 border-t border-border">
                 <button type="button" onClick={closeForm} className="px-5 py-2.5 rounded-lg text-sm font-semibold border border-border hover:bg-surface-hover transition">Batal</button>
-                <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-primary text-white hover:bg-orange-600 transition disabled:opacity-50">
+                <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-primary text-white hover:bg-secondary transition disabled:opacity-50">
                   {saving ? 'Menyimpan...' : (editingUser ? 'Simpan Perubahan' : 'Tambah User')}
                 </button>
               </div>

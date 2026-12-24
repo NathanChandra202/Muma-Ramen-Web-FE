@@ -12,6 +12,7 @@ export default function AdminLayout({ children, title }) {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const user = getUser();
   const settings = useSettings();
+  const logoSrc = getImageUrl(settings?.store_logo, settings?.logoVersion) || '/logo.png';
 
   const handleLogout = () => {
     logout();
@@ -81,12 +82,13 @@ export default function AdminLayout({ children, title }) {
         <div className="h-20 flex items-center justify-between px-6 border-b border-border">
           <div className="flex items-center gap-3">
             <img
-              src={getImageUrl(settings?.store_logo) || '/logo.png'}
-              alt={settings?.store_name || 'Muma Ramen'}
+              key={logoSrc}
+              src={logoSrc}
+              alt={settings?.store_name || 'Bakmie Sa Wan'}
               onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/logo.png'; }}
               className="h-8 w-8 rounded-lg object-cover shadow-sm"
             />
-            <h1 className="text-xl font-bold text-primary">{settings?.store_name || 'Muma Ramen'}</h1>
+            <h1 className="text-xl font-bold text-primary">{settings?.store_name || 'Bakmie Sa Wan'}</h1>
           </div>
           <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-text-muted hover:text-text">
             <X size={24} />

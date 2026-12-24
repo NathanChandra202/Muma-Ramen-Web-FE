@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { LayoutDashboard, Receipt, Package, LogOut, PlusCircle } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { orders as ordersApi } from '../../api';
@@ -46,9 +47,9 @@ export default function POSDashboard() {
     <AdminLayout title="Dashboard Kasir" links={posLinks}>
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold">Ringkasan Operasional</h2>
-        <a href="#/pos/create" className="px-5 py-2.5 bg-primary text-white rounded-xl font-bold flex items-center gap-2 hover:bg-orange-600 transition shadow-md">
+        <Link to="/pos/create" className="px-5 py-2.5 bg-primary text-white rounded-xl font-bold flex items-center gap-2 hover:bg-secondary transition shadow-md">
           <PlusCircle size={20} /> Pesanan Baru
-        </a>
+        </Link>
       </div>
 
       {/* Quick Stats */}

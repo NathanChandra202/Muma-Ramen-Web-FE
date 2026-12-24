@@ -3,41 +3,52 @@ import { settings as settingsApi } from '../api';
 
 const SettingsContext = createContext(null);
 
+const DEFAULT_PRIMARY = '#C8102E';
+const DEFAULT_SECONDARY = '#A60D25';
+const DEFAULT_STORE_NAME = 'Bakmie Sa Wan';
+
 export function SettingsProvider({ children }) {
   const [settings, setSettings] = useState({
-    store_name: 'Muma Ramen',
+    store_name: DEFAULT_STORE_NAME,
     store_logo: '',
-    primary_color: '',
-    secondary_color: '',
+    primary_color: DEFAULT_PRIMARY,
+    secondary_color: DEFAULT_SECONDARY,
+    logoVersion: Date.now(),
   });
+
+  const applyThemeColors = (primary, secondary) => {
+    const resolvedPrimary = /^#[0-9A-Fa-f]{6}$/.test(primary) ? primary : DEFAULT_PRIMARY;
+    const resolvedSecondary = /^#[0-9A-Fa-f]{6}$/.test(secondary) ? secondary : DEFAULT_SECONDARY;
+    document.documentElement.style.setProperty('--color-primary', hexToHsl(resolvedPrimary));
+    document.documentElement.style.setProperty('--color-secondary', hexToHsl(resolvedSecondary));
+  };
 
   const refreshSettings = useCallback(() => {
     return settingsApi.get()
       .then(res => {
         const s = res.settings || res;
-        const primary = s.primary_color || '';
-        const secondary = s.secondary_color || '';
+        const storeName = s.store_name || DEFAULT_STORE_NAME;
+        const primary = s.primary_color || DEFAULT_PRIMARY;
+        const secondary = s.secondary_color || DEFAULT_SECONDARY;
 
         setSettings({
-          store_name: s.store_name || 'Muma Ramen',
+          store_name: storeName,
           store_logo: s.store_logo || '',
           primary_color: primary,
           secondary_color: secondary,
+          logoVersion: Date.now(),
         });
 
-        // Inject CSS custom properties ke root agar semua class Tailwind
-        // yang pakai var(--color-primary) ikut berubah
-        if (primary && /^#[0-9A-Fa-f]{6}$/.test(primary)) {
-          document.documentElement.style.setProperty('--color-primary', hexToHsl(primary));
-        }
-        if (secondary && /^#[0-9A-Fa-f]{6}$/.test(secondary)) {
-          document.documentElement.style.setProperty('--color-secondary', hexToHsl(secondary));
-        }
+        document.title = `${storeName} — Autentik Bakmie Khas Jawa`;
+        applyThemeColors(primary, secondary);
       })
-      .catch(() => {}); // silent fail, pakai default
+      .catch(() => {
+        applyThemeColors(DEFAULT_PRIMARY, DEFAULT_SECONDARY);
+      }); // silent fail, pakai default
   }, []);
 
   useEffect(() => {
+    applyThemeColors(DEFAULT_PRIMARY, DEFAULT_SECONDARY);
     refreshSettings();
   }, [refreshSettings]);
 

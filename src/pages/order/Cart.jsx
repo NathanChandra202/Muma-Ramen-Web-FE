@@ -116,10 +116,10 @@ export default function CartPage() {
               <ShoppingBag size={40} />
             </div>
             <h2 className="text-2xl font-bold mb-2">Keranjang Kosong</h2>
-            <p className="text-text-muted mb-8">Kamu belum menambahkan ramen apapun.</p>
+            <p className="text-text-muted mb-8">Kamu belum menambahkan menu apapun.</p>
             <button 
               onClick={() => navigate('/order/menu')}
-              className="px-8 py-3 bg-primary hover:bg-orange-600 text-white font-bold rounded-full shadow-[0_0_20px_rgba(249,115,22,0.3)] transition-all"
+              className="px-8 py-3 bg-primary hover:bg-secondary text-white font-bold rounded-full shadow-lg shadow-primary/30 transition-all"
             >
               Lihat Menu
             </button>
@@ -129,14 +129,14 @@ export default function CartPage() {
             {/* Items List */}
             <div className="lg:col-span-2 space-y-4">
               {!isLoggedIn() && (
-                <div className="bg-gradient-to-r from-orange-500/20 to-amber-500/20 border border-orange-500/30 rounded-2xl p-4 mb-6 flex items-center justify-between">
+                <div className="bg-gradient-to-r from-primary/15 to-secondary/15 border border-primary/30 rounded-2xl p-4 mb-6 flex items-center justify-between">
                   <div>
                     <h3 className="font-bold text-primary">Login untuk Promo Eksklusif!</h3>
                     <p className="text-sm text-text-muted">Kumpulkan poin dan nikmati promo khusus member.</p>
                   </div>
                   <button 
                     onClick={() => navigate('/login')}
-                    className="px-4 py-2 bg-primary text-white font-bold rounded-lg hover:bg-orange-600 transition shadow-md"
+                    className="px-4 py-2 bg-primary text-white font-bold rounded-lg hover:bg-secondary transition shadow-md"
                   >
                     Login Sekarang
                   </button>
@@ -323,7 +323,7 @@ export default function CartPage() {
                       {storeSettings?.qris_image ? (
                         <img src={getImageUrl(storeSettings.qris_image)} alt="QRIS" className="w-48 h-48 rounded-lg shadow-sm object-contain" />
                       ) : (
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=MUMA_RAMEN_QRIS_PLACEHOLDER" alt="QRIS" className="w-48 h-48 rounded-lg shadow-sm" />
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=BAKMIE_SA_WAN_QRIS_PLACEHOLDER" alt="QRIS" className="w-48 h-48 rounded-lg shadow-sm" />
                       )}
                       <p className="text-xs text-gray-500 mt-3 text-center">Buka aplikasi m-banking atau e-wallet, pilih scan QRIS.</p>
                     </motion.div>
@@ -348,7 +348,7 @@ export default function CartPage() {
                 <button 
                   onClick={handleCheckout}
                   disabled={loading}
-                  className="w-full py-4 bg-primary hover:bg-orange-600 text-white font-bold rounded-xl shadow-[0_0_20px_rgba(249,115,22,0.3)] transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-4 bg-primary hover:bg-secondary text-white font-bold rounded-xl shadow-lg shadow-primary/30 transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <span className="animate-spin-slow inline-block">⏳</span> 

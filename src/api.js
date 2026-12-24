@@ -1,5 +1,5 @@
-// API Client for Muma Ramen Backend
-export const API_BASE = import.meta.env.VITE_API_BASE || 'https://api-order-mumaramen.duaenam.id/api';
+// API Client for Bakmie Sa Wan Backend
+export const API_BASE = (import.meta.env.VITE_API_BASE || 'https://api-order-mumaramen.duaenam.id/api').replace(/\/+$/, '');
 
 function getToken() {
   return localStorage.getItem('muma_token');
@@ -129,4 +129,5 @@ export const settings = {
   get: () => request('/settings'),
   update: (data) => request('/settings', { method: 'PUT', body: JSON.stringify(data) }),
   uploadImage: (formData) => request('/settings/image', { method: 'POST', body: formData }),
+  uploadLogo: (formData) => request('/settings/logo', { method: 'POST', body: formData }),
 };

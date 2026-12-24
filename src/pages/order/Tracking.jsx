@@ -115,7 +115,7 @@ export default function TrackingPage() {
                       <motion.div 
                         initial={{ scale: 0.8, opacity: 0 }}
                         animate={{ scale: isActive ? 1 : 0.8, opacity: isActive ? 1 : 0.5 }}
-                        className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-colors duration-500 ${isActive ? 'bg-primary border-primary text-white shadow-[0_0_15px_rgba(249,115,22,0.4)]' : 'bg-surface border-border text-text-muted'}`}
+                        className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-colors duration-500 ${isActive ? 'bg-primary border-primary text-white shadow-md shadow-primary/40' : 'bg-surface border-border text-text-muted'}`}
                       >
                         <Icon size={18} />
                       </motion.div>

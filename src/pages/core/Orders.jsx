@@ -4,8 +4,10 @@ import AdminLayout from '../../components/AdminLayout';
 import { orders as ordersApi } from '../../api';
 import { showToast, formatPrice, formatDate, getStatusLabel, getOrderTypeLabel, showModal } from '../../components/utils';
 import { coreLinks } from './Dashboard';
+import { useSettings } from '../../contexts/SettingsContext';
 
 export default function Orders() {
+  const brandSettings = useSettings();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('active');
@@ -67,7 +69,7 @@ export default function Orders() {
         </head>
         <body>
           <div class="header">
-            <h2>Muma Ramen</h2>
+            <h2>${brandSettings?.store_name || 'Bakmie Sa Wan'}</h2>
             <p>ID: ${order.order_number}</p>
             <p>${formatDate(order.created_at)}</p>
             <p>${getOrderTypeLabel(order.order_type)} ${order.table_number ? `- Meja ${order.table_number}` : ''}</p>
@@ -163,7 +165,7 @@ export default function Orders() {
       </div>
     `;
     const footer = `
-      <button class="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-orange-600 transition flex items-center gap-2" id="print-btn">
+      <button class="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-secondary transition flex items-center gap-2" id="print-btn">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
         Cetak Struk
       </button>
@@ -309,7 +311,7 @@ export default function Orders() {
 
                       {/* Status update buttons */}
                       {order.status === 'unpaid' && (
-                        <button onClick={() => updateStatus(order.id, 'pending')} className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-lg text-xs transition">Lunas</button>
+                        <button onClick={() => updateStatus(order.id, 'pending')} className="px-3 py-1.5 bg-primary hover:bg-secondary text-white font-bold rounded-lg text-xs transition">Lunas</button>
                       )}
                       {order.status === 'pending' && (
                         <button onClick={() => updateStatus(order.id, 'preparing')} className="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg text-xs transition">Proses</button>

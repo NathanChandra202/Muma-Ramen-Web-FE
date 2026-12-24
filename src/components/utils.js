@@ -1,6 +1,6 @@
 import { API_BASE } from '../api';
 
-export const API_HOST = API_BASE.replace('/api', '');
+export const API_HOST = API_BASE.replace(/\/api\/?$/, '');
 
 // Toast notification system
 export function showToast(message, type = 'info', duration = 3000) {
@@ -76,7 +76,7 @@ export function confirm(message, title = 'Konfirmasi') {
       content: `<p class="text-text-muted">${message}</p>`,
       footer: `
         <button class="px-4 py-2 rounded-lg text-sm font-medium border border-border hover:bg-surface-hover transition" id="confirm-cancel">Batal</button>
-        <button class="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-orange-600 transition" id="confirm-ok">Ya, Lanjutkan</button>
+        <button class="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-secondary transition" id="confirm-ok">Ya, Lanjutkan</button>
       `,
     });
 
@@ -133,23 +133,37 @@ export function getOrderTypeLabel(type) {
   return labels[type] || type;
 }
 
-// Get full image URL
-export function getImageUrl(path) {
+// Get full image URL (supports optional cache-busting timestamp)
+export function getImageUrl(path, cacheBust) {
   if (!path) return null;
-  if (path.startsWith('http')) return path;
-  
-  // NGINX on production usually only forwards /api to the backend. 
-  // We configured backend to serve static files under /api/uploads as well.
-  if (path.startsWith('/uploads') || path.startsWith('/images')) {
-    return `${API_BASE}${path}`;
+
+  let resolved;
+  if (path.startsWith('http') || path.startsWith('data:') || path.startsWith('blob:')) {
+    resolved = path;
+  } else {
+    const cleanPath = path.startsWith('/') ? path : `/${path}`;
+
+    // If backend already includes /api prefix (e.g. /api/uploads/...)
+    if (cleanPath.startsWith('/api/')) {
+      resolved = `${API_HOST}${cleanPath}`;
+    } else if (cleanPath.startsWith('/uploads') || cleanPath.startsWith('/images')) {
+      // NGINX on production usually only forwards /api to the backend.
+      // We configured backend to serve static files under /api/uploads as well.
+      resolved = `${API_BASE}${cleanPath}`;
+    } else if (!path.includes('/')) {
+      // If it's a seed image name like 'tantanmen.jpg', it is stored in /images/
+      resolved = `${API_BASE}/images/${path}`;
+    } else {
+      resolved = `${API_HOST}${cleanPath}`;
+    }
   }
-  
-  // If it's a seed image name like 'tantanmen.jpg', it is stored in /images/
-  if (!path.includes('/')) {
-    return `${API_BASE}/images/${path}`;
+
+  if (cacheBust && !resolved.startsWith('data:') && !resolved.startsWith('blob:')) {
+    const separator = resolved.includes('?') ? '&' : '?';
+    return `${resolved}${separator}t=${cacheBust}`;
   }
-  
-  return `${API_HOST}${path.startsWith('/') ? '' : '/'}${path}`;
+
+  return resolved;
 }
 
 // Generate placeholder image URL based on item name

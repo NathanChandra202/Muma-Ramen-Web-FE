@@ -2,12 +2,15 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { auth as authApi } from '../api';
 import { login } from '../auth';
-import { showToast } from '../components/utils';
+import { showToast, getImageUrl } from '../components/utils';
+import { useSettings } from '../contexts/SettingsContext';
 import { motion } from 'framer-motion';
 
 export default function LandingPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const settings = useSettings();
+  const logoSrc = getImageUrl(settings?.store_logo, settings?.logoVersion);
   const [tab, setTab] = useState('login');
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', password: '' });
@@ -73,7 +76,7 @@ export default function LandingPage() {
       {/* Aurora Background (React Bits Style) */}
       <div className="absolute inset-[-50%] pointer-events-none opacity-40 mix-blend-screen"
            style={{
-             backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(249, 115, 22, 0.15) 0%, transparent 40%), radial-gradient(circle at 20% 80%, rgba(239, 68, 68, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%)',
+             backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(200, 16, 46, 0.15) 0%, transparent 40%), radial-gradient(circle at 20% 80%, rgba(166, 13, 37, 0.12) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 50%)',
              filter: 'blur(60px)',
              animation: 'spin 30s linear infinite'
            }}
@@ -87,12 +90,21 @@ export default function LandingPage() {
         className="relative z-10 w-full max-w-md p-8 glass rounded-2xl shadow-2xl border border-border/50"
       >
         <div className="text-center mb-8">
-          <div className="text-6xl mb-4">🍜</div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-glow shiny-text bg-clip-text text-transparent bg-gradient-to-r from-white via-primary to-white bg-[length:200%_auto]">
-            Muma Ramen
+          {logoSrc ? (
+            <img
+              key={logoSrc}
+              src={logoSrc}
+              alt={settings?.store_name || 'Bakmie Sa Wan'}
+              className="w-20 h-20 mx-auto mb-4 rounded-2xl object-contain bg-white p-1.5 shadow-sm border border-border"
+            />
+          ) : (
+            <div className="text-6xl mb-4">🍜</div>
+          )}
+          <h1 className="text-3xl font-extrabold tracking-tight text-glow shiny-text bg-clip-text text-transparent bg-gradient-to-r from-text via-primary to-text bg-[length:200%_auto]">
+            {settings?.store_name || 'Bakmie Sa Wan'}
           </h1>
           <p className="text-xs uppercase tracking-widest text-text-muted mt-2 font-semibold">
-            Japanese Ramen House
+            Autentik Bakmie Khas Jawa
           </p>
         </div>
 
@@ -160,7 +172,7 @@ export default function LandingPage() {
           <button 
             type="submit" 
             disabled={loading}
-            className="w-full mt-6 py-3 bg-primary hover:bg-orange-600 text-white font-semibold rounded-lg shadow-[0_0_20px_rgba(249,115,22,0.3)] transition-all flex items-center justify-center gap-2"
+            className="w-full mt-6 py-3 bg-primary hover:bg-secondary text-white font-semibold rounded-lg shadow-lg shadow-primary/30 transition-all flex items-center justify-center gap-2"
           >
             {loading ? <span className="animate-pulse">Memproses...</span> : (tab === 'login' ? 'Masuk Sekarang' : 'Daftar Sekarang')}
           </button>

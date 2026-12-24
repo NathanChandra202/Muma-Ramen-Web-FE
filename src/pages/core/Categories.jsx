@@ -133,7 +133,7 @@ export default function Categories() {
         <p className="text-text-muted font-semibold text-sm">{categories.length} kategori</p>
         <button
           onClick={openCreateForm}
-          className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-orange-600 text-white font-bold rounded-xl transition shadow-md"
+          className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-secondary text-white font-bold rounded-xl transition shadow-md"
         >
           <Plus size={18} /> Tambah Kategori
         </button>
@@ -218,7 +218,7 @@ export default function Categories() {
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
                   className="w-full bg-background border border-border rounded-lg px-4 py-3 text-text focus:outline-none focus:border-primary transition"
-                  placeholder="Contoh: Ramen, Minuman, Topping"
+                  placeholder="Contoh: Bakmie, Minuman, Topping"
                 />
               </div>
 
@@ -288,7 +288,7 @@ export default function Categories() {
 
               <div className="flex justify-end gap-3 pt-4 border-t border-border">
                 <button type="button" onClick={closeForm} className="px-5 py-2.5 rounded-lg text-sm font-semibold border border-border hover:bg-surface-hover transition">Batal</button>
-                <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-primary text-white hover:bg-orange-600 transition disabled:opacity-50">
+                <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-primary text-white hover:bg-secondary transition disabled:opacity-50">
                   {saving ? 'Menyimpan...' : (editingCat ? 'Simpan Perubahan' : 'Tambah Kategori')}
                 </button>
               </div>

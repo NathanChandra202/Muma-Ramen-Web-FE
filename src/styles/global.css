@@ -4,8 +4,8 @@
   --color-background: hsl(210, 20%, 98%);
   --color-surface: hsl(0, 0%, 100%);
   --color-surface-hover: hsl(210, 40%, 96%);
-  --color-primary: hsl(45, 93%, 58%); /* Gold / Orange */
-  --color-secondary: hsl(222, 47%, 20%); /* Navy */
+  --color-primary: hsl(350, 85%, 42%); /* #C8102E */
+  --color-secondary: hsl(351, 85%, 35%); /* #A60D25 */
   --color-text: hsl(222, 47%, 11%); /* Dark Navy Text */
   --color-text-muted: hsl(215, 16%, 47%);
   --color-border: hsl(214, 32%, 91%);
@@ -33,7 +33,7 @@
   }
   
   .text-glow {
-    text-shadow: 0 0 20px hsla(45, 93%, 58%, 0.5);
+    text-shadow: 0 0 20px color-mix(in srgb, var(--color-primary) 50%, transparent);
   }
 
   .shiny-text {

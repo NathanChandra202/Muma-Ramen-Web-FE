@@ -34,14 +34,14 @@ const SpotlightCard = ({ children, className = '', onClick, style }) => {
         className="pointer-events-none absolute -inset-px opacity-0 transition duration-300"
         style={{
           opacity,
-          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(249,115,22,0.1), transparent 40%)`,
+          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 40%)`,
         }}
       />
       <div
         className="pointer-events-none absolute inset-0 opacity-0 transition duration-300"
         style={{
           opacity,
-          background: `radial-gradient(400px circle at ${position.x}px ${position.y}px, rgba(249,115,22,0.4), transparent 40%)`,
+          background: `radial-gradient(400px circle at ${position.x}px ${position.y}px, color-mix(in srgb, var(--color-primary) 40%, transparent), transparent 40%)`,
           WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
           WebkitMaskComposite: 'xor',
           maskComposite: 'exclude',
@@ -128,15 +128,16 @@ const MenuImageCarousel = ({ item, className = "h-48" }) => {
 export default function MenuPage() {
   const navigate = useNavigate();
   const brandSettings = useSettings();
+  const logoSrc = getImageUrl(brandSettings?.store_logo, brandSettings?.logoVersion) || '/logo.png';
   const [loading, setLoading] = useState(true);
   const [menuItems, setMenuItems] = useState([]);
   const [categories, setCategories] = useState([]);
   const [storeSettings, setStoreSettings] = useState({ 
-    store_name: 'Muma Cibubur', 
+    store_name: 'Bakmie Sa Wan', 
     store_hours: 'Buka • 10:00 - 22:00',
-    hero_title_1: 'Makan Malam',
-    hero_title_2: 'Lebih Nikmat',
-    hero_subtitle: 'Pesan ramen autentik Jepang favoritmu dengan mudah. Cepat, hangat, dan memuaskan.',
+    hero_title_1: 'Rasa Otentik',
+    hero_title_2: 'Khas Jawa',
+    hero_subtitle: 'Nikmati kelezatan bakmie racikan bumbu otentik khas Jawa. Pesan mudah, cepat, dan siap santap.',
     promo_badge: 'PROMO',
     promo_text: 'Diskon 20% Dine-In',
     promo_image: 'https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&q=80&w=600'
@@ -159,7 +160,7 @@ export default function MenuPage() {
       catApi.list(),
       settingsApi.get().catch(err => {
         console.warn('Failed to fetch settings (maybe backend not updated yet), using defaults.', err);
-        return { store_name: 'Muma Cibubur', store_hours: 'Buka • 10:00 - 22:00' };
+        return { store_name: 'Bakmie Sa Wan', store_hours: 'Buka • 10:00 - 22:00' };
       })
     ])
       .then(([m, c, settingsRes]) => {
@@ -168,11 +169,11 @@ export default function MenuPage() {
         if (settingsRes) {
           const s = settingsRes.settings || settingsRes;
           setStoreSettings({
-            store_name: s.store_name || 'Muma Cibubur',
+            store_name: s.store_name || 'Bakmie Sa Wan',
             store_hours: s.store_hours || 'Buka • 10:00 - 22:00',
-            hero_title_1: s.hero_title_1 || 'Makan Malam',
-            hero_title_2: s.hero_title_2 || 'Lebih Nikmat',
-            hero_subtitle: s.hero_subtitle || 'Pesan ramen autentik Jepang favoritmu dengan mudah. Cepat, hangat, dan memuaskan.',
+            hero_title_1: s.hero_title_1 || 'Rasa Otentik',
+            hero_title_2: s.hero_title_2 || 'Khas Jawa',
+            hero_subtitle: s.hero_subtitle || 'Nikmati kelezatan bakmie racikan bumbu otentik khas Jawa. Pesan mudah, cepat, dan siap santap.',
             promo_badge: s.promo_badge || 'PROMO',
             promo_text: s.promo_text || 'Diskon 20% Dine-In',
             promo_image: s.promo_image || 'https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&q=80&w=600'
@@ -256,7 +257,7 @@ export default function MenuPage() {
                     handleAddToCart(e, selectedItem);
                     setSelectedItem(null);
                   }}
-                  className="w-full py-3 rounded-xl bg-primary hover:bg-orange-600 text-white font-bold transition-all shadow-[0_0_20px_rgba(249,115,22,0.3)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="w-full py-3 rounded-xl bg-primary hover:bg-secondary text-white font-bold transition-all shadow-lg shadow-primary/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   <ShoppingCart size={18} />
                   {selectedItem.stock === 0 ? 'Habis' : 'Tambah ke Keranjang'}
@@ -272,14 +273,15 @@ export default function MenuPage() {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <img
-              src={getImageUrl(brandSettings?.store_logo) || '/logo.png'}
-              alt={brandSettings?.store_name || 'Muma Ramen Logo'}
+              key={logoSrc}
+              src={logoSrc}
+              alt={brandSettings?.store_name || 'Bakmie Sa Wan Logo'}
               onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/logo.png'; }}
-              className="h-10 w-10 md:h-12 md:w-12 rounded-xl object-cover shadow-[0_0_15px_rgba(231,123,38,0.3)] shrink-0"
+              className="h-10 w-10 md:h-12 md:w-12 rounded-xl object-cover shadow-md shadow-primary/25 shrink-0"
             />
             <div className="hidden md:flex flex-col justify-center">
-              <h1 className="text-xl font-bold text-text leading-tight">{brandSettings?.store_name || 'Muma Ramen'}</h1>
-              <p className="text-[10px] uppercase tracking-widest text-primary font-bold">Premium Japanese</p>
+              <h1 className="text-xl font-bold text-text leading-tight">{brandSettings?.store_name || 'Bakmie Sa Wan'}</h1>
+              <p className="text-[10px] uppercase tracking-widest text-primary font-bold">Autentik Bakmie</p>
             </div>
           </div>
 
@@ -313,7 +315,7 @@ export default function MenuPage() {
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted" size={20} />
               <input
                 type="text"
-                placeholder="Cari ramen, minuman, dll..."
+                placeholder="Cari bakmie, pangsit, minuman, dll..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 className="w-full bg-background border border-border rounded-full py-4 pl-12 pr-6 text-text placeholder-text-muted/50 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all shadow-inner"
@@ -323,7 +325,7 @@ export default function MenuPage() {
 
           <div className="flex flex-col gap-6">
             <SpotlightCard className="p-6 flex-1 flex flex-col justify-center items-center text-center">
-              <div className="w-12 h-12 bg-orange-500/10 text-primary rounded-full flex items-center justify-center mb-3">
+              <div className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-3">
                 <MapPin size={24} />
               </div>
               <h3 className="font-bold text-lg">{storeSettings.store_name}</h3>
@@ -344,7 +346,7 @@ export default function MenuPage() {
         <div className="flex gap-3 overflow-x-auto pb-4 mb-8 scrollbar-hide">
           <button
             onClick={() => setActiveCategory('all')}
-            className={`px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all border ${activeCategory === 'all' ? 'bg-primary border-primary text-white shadow-[0_0_15px_rgba(249,115,22,0.4)]' : 'bg-surface border-border/50 text-text-muted hover:text-primary hover:border-border'}`}
+            className={`px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all border ${activeCategory === 'all' ? 'bg-primary border-primary text-white shadow-md shadow-primary/35' : 'bg-surface border-border/50 text-text-muted hover:text-primary hover:border-border'}`}
           >
             Semua Menu
           </button>
@@ -352,7 +354,7 @@ export default function MenuPage() {
             <button
               key={cat.id}
               onClick={() => setActiveCategory(cat.id)}
-              className={`px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all border ${activeCategory == cat.id ? 'bg-primary border-primary text-white shadow-[0_0_15px_rgba(249,115,22,0.4)]' : 'bg-surface border-border/50 text-text-muted hover:text-primary hover:border-border'}`}
+              className={`px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all border ${activeCategory == cat.id ? 'bg-primary border-primary text-white shadow-md shadow-primary/35' : 'bg-surface border-border/50 text-text-muted hover:text-primary hover:border-border'}`}
             >
               {cat.name}
             </button>
@@ -381,7 +383,7 @@ export default function MenuPage() {
                     <button
                       disabled={item.stock === 0}
                       onClick={(e) => handleAddToCart(e, item)}
-                      className="px-4 py-2 rounded-full bg-primary hover:bg-orange-600 text-white font-bold text-sm flex items-center gap-2 transition-all shadow-[0_0_15px_rgba(249,115,22,0.2)] disabled:opacity-50 disabled:hover:bg-primary disabled:cursor-not-allowed"
+                      className="px-4 py-2 rounded-full bg-primary hover:bg-secondary text-white font-bold text-sm flex items-center gap-2 transition-all shadow-md shadow-primary/20 disabled:opacity-50 disabled:hover:bg-primary disabled:cursor-not-allowed"
                     >
                       <span>Tambah</span>
                     </button>

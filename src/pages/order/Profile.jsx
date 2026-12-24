@@ -120,7 +120,7 @@ function ProfilePage() {
         <button 
           type="submit" 
           disabled={saving}
-          className="w-full py-3 bg-primary hover:bg-orange-600 text-white rounded-lg font-bold transition-colors disabled:opacity-50 mt-4"
+          className="w-full py-3 bg-primary hover:bg-secondary text-white rounded-lg font-bold transition-colors disabled:opacity-50 mt-4"
         >
           {saving ? 'Menyimpan...' : 'Simpan Profil'}
         </button>
