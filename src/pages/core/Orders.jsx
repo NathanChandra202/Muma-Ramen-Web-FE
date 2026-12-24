@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { LayoutDashboard, Users, UtensilsCrossed, Settings, Receipt, Package, Search, Eye, ChevronDown, StickyNote } from 'lucide-react';
+import { LayoutDashboard, Users, UtensilsCrossed, Settings, Receipt, Package, Search, Eye, ChevronDown } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { orders as ordersApi } from '../../api';
-import { showToast, formatPrice, formatDate, getStatusLabel, getOrderTypeLabel, showModal, getNoteText } from '../../components/utils';
+import { showToast, formatPrice, formatDate, getStatusLabel, getOrderTypeLabel, showModal } from '../../components/utils';
 import { buildOrderDetailHtml, buildOrderReceiptHtml } from '../../components/orderTemplates';
 import { coreLinks } from './Dashboard';
 import { useSettings } from '../../contexts/SettingsContext';
@@ -176,16 +176,10 @@ export default function Orders() {
                     {order.table_number && <span className="ml-2 px-2 py-0.5 bg-background border border-border rounded text-xs font-bold">Meja {order.table_number}</span>}
                     {order.customer_name && <span className="ml-2 px-2 py-0.5 bg-background border border-border rounded text-xs font-bold">{order.customer_name}</span>}
                   </td>
-                  <td className="p-4 text-sm text-text-muted max-w-56">
+                  <td className="p-4 text-sm text-text-muted max-w-48">
                     <div className="line-clamp-2">
                       {(order.items || []).map(i => `${i.quantity}x ${i.menu_item?.name || '?'}`).join(', ')}
                     </div>
-                    {(getNoteText(order) || (order.items || []).some(i => getNoteText(i))) && (
-                      <span className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 text-[11px] font-semibold border border-amber-500/20">
-                        <StickyNote size={11} />
-                        Ada catatan
-                      </span>
-                    )}
                   </td>
                   <td className="p-4 font-bold">{formatPrice(order.total_amount)}</td>
                   <td className="p-4">
