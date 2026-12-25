@@ -60,7 +60,7 @@ function App() {
         <Route path="/order" element={<MenuPage />} />
         <Route path="/order/menu" element={<MenuPage />} />
         <Route path="/order/cart" element={<CartPage />} />
-        <Route path="/order/tracking/:id" element={<TrackingPage />} />
+        <Route path="/order/tracking/:trackingCode" element={<TrackingPage />} />
         <Route path="/order/history" element={<HistoryPage />} />
         <Route path="/profile" element={
           <ProtectedRoute allowedRoles={['pembeli', 'kasir', 'admin', 'superadmin']}>

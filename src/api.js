@@ -102,7 +102,7 @@ export const orders = {
     const query = new URLSearchParams(params).toString();
     return request(`/orders${query ? '?' + query : ''}`);
   },
-  get: (id) => request(`/orders/${id}`),
+  get: (trackingCodeOrId) => request(`/orders/${encodeURIComponent(trackingCodeOrId)}`),
   updateStatus: (id, status) => request(`/orders/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
   cancel: (id) => request(`/orders/${id}`, { method: 'DELETE' }),
 };

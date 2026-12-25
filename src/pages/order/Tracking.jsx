@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { orders as ordersApi } from '../../api';
 import { showToast, formatPrice, formatDate, getStatusLabel, getOrderTypeLabel, getNoteText } from '../../components/utils';
@@ -7,23 +7,33 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Clock, CheckCircle, ChefHat, Package, CheckCircle2, Wallet, StickyNote } from 'lucide-react';
 
 export default function TrackingPage() {
-  const { id } = useParams();
+  const { trackingCode } = useParams();
   const navigate = useNavigate();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
+  const hasLoadedRef = useRef(false);
 
   useEffect(() => {
+    hasLoadedRef.current = false;
+    setLoading(true);
     fetchOrder();
     // Polling every 5 seconds
     const interval = setInterval(fetchOrder, 5000);
     return () => clearInterval(interval);
-  }, [id]);
+  }, [trackingCode]);
 
   const fetchOrder = () => {
-    ordersApi.get(id)
-      .then(res => setOrder(res.order))
+    if (!trackingCode) {
+      setLoading(false);
+      return;
+    }
+    ordersApi.get(trackingCode)
+      .then(res => {
+        setOrder(res.order);
+        hasLoadedRef.current = true;
+      })
       .catch(err => {
-        if (!order) showToast(err.message, 'error'); // only show error on initial load
+        if (!hasLoadedRef.current) showToast(err.message, 'error'); // only show error before first successful load
       })
       .finally(() => setLoading(false));
   };

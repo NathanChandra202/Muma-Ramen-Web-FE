@@ -64,7 +64,7 @@ export default function HistoryPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
                 key={order.id}
-                onClick={() => navigate(`/order/tracking/${order.id}`)}
+                onClick={() => navigate(`/order/tracking/${order.tracking_code || order.id}`)}
                 className="group p-6 bg-surface border border-border hover:border-primary/50 rounded-2xl cursor-pointer transition-all flex flex-col sm:flex-row gap-6 justify-between items-start sm:items-center hover:shadow-lg hover:shadow-primary/10"
               >
                 <div>

@@ -129,8 +129,9 @@ export default function CartPage() {
       setTableNumber('');
       setIsTableFromQr(false);
       setIsEditingTable(false);
+      const trackingCode = res.order?.tracking_code || res.tracking_code || res.order?.id;
       showToast('Pesanan berhasil dibuat! 🍜', 'success');
-      navigate(`/order/tracking/${res.order.id}`);
+      navigate(`/order/tracking/${trackingCode}`);
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
